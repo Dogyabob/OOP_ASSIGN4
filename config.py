@@ -9,7 +9,8 @@ GRID_ROWS = 12
 MAP_TOP = TOP_BAR_HEIGHT       # 맵이 시작하는 y 좌표 (40)
 MAP_HEIGHT = GRID_ROWS * CELL_SIZE 
 SCREEN_WIDTH = CELL_SIZE * GRID_COLS
-SCREEN_HEIGHT = CELL_SIZE * GRID_ROWS + TOP_BAR_HEIGHT + BOTTOM_PANEL_HEIGHT#------------맵--------------
+SCREEN_HEIGHT = CELL_SIZE * GRID_ROWS + TOP_BAR_HEIGHT + BOTTOM_PANEL_HEIGHT
+#------------맵--------------
 # 적 경로 꺾임 지점 (열, 행). 정문(위) → 310관(아래). 행 -1은 화면 위 바깥(상단 바 뒤)에서 출발
 PATH_WAYPOINTS = [(13, -1), (13, 1), (8, 1), (8, 3), (12, 3), (12, 5), (9, 5), (9, 7), (7, 7), (7, 9), (3, 9), (3, 11), (7, 11)]
 GATE_CELL = (13, 0)            # 정문 표시 칸
