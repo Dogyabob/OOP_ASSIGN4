@@ -87,10 +87,25 @@ class Enemy(Entity):
         pass
 
 
+    def continue_from(self, other):
+        """other이 죽은 자리에서 이어 출발(작은 과제, 무임승차 빌런용)"""
+        self.pos = pygame.Vector2(other.pos)
+        self.path_index = other.path_index
+        self.progress = other.progress            
+
+
 class Homework(Enemy):
     """과제: 죽으면 작은 과제 2개로 분열"""
     stats_key = "homework"
     color = (245, 245, 245)
+
+    def on_death(self, game):
+        split_gap = 20
+        for i in range(HOMEWORK_SPLIT_COUNT):
+            mini = MiniHomework(self.path)
+            mini.continue_from(self)
+            mini.move(i * split_gap / mini.speed)  #미니과제끼리 간격 두기
+            game.spawn_enemy(mini)
 
 
 class MiniHomework(Enemy):
@@ -108,8 +123,19 @@ class Exam(Enemy):
 
 
 class Reels(Enemy):
+    """릴스: 죽으면 주변 타워 스턴"""
     stats_key = "reels"
     color = (230, 80, 160)
+
+    def __init__(self, path):
+        super().__init__(path)
+        self.stun_radius = REELS_STUN_RADIUS
+
+    def on_death(self, game) -> None:
+        game.event_bus.publish(EventType.TOWERS_STUNNED,
+                               pos=pygame.Vector2(self.pos),
+                               radius=self.stun_radius,
+                               duration=REELS_STUN_DURATION)
 
     
 class Freeloader(Enemy):
