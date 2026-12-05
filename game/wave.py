@@ -56,9 +56,16 @@ class WaveManager:
                 key = self.queue.pop(0)      #맨 앞 적 꺼내기
                 game.spawn_enemy(ENEMY_CLASSES[key](game.map.path))
                 self.spawn_timer += wave.interval
+                if not self.queue and wave.boss:
+                    self.boss_timer = wave.boss_delay
+        elif self.boss_timer is not None:
+            self.boss_timer -= dt
+            if self.boss_timer <= 0:
+                game.spawn_enemy(ENEMY_CLASSES[wave.boss](game.map.path))
+                self.boss_timer = None
         
     def is_cleared(self, game) -> bool:
         """적 다 나옴 + 살아 있는 적X"""
-        if self.queue:
+        if self.queue or self.boss_timer is not None:
             return False
         return not any(e.alive for e in game.enemies)

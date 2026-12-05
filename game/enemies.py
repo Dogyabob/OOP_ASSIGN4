@@ -164,9 +164,36 @@ class Freeloader(Enemy):
 
 
 class Professor(Enemy):
+    """교수님 (보스): 10초마다 쉬는시간(모든 타워 정지3초).
+    310관 도착 시 바로 패배"""
     stats_key = "professor"
     color = (40, 40, 40)
     radius = 20
+
+    def __init__(self, path: list[pygame.Vector2]):
+        super().__init__(path)
+        self.skill_cooldown = PROFESSOR_SKILL_COOLDOWN  #쉬는시간 간격
+        self.skill_timer = PROFESSOR_FIRST_SKILL_DELAY  #다음 쉬는시간까지 남은 시간
+        self.warning = False                            #True 면 UI 가 쉬는시간 예고
+
+    def update(self, dt: float, game) -> None:
+        super().update(dt, game)
+        if not self.alive:
+            self.warning = False
+            return
+        self.skill_timer -= dt
+        self.warning = 0 < self.skill_timer <= BREAK_WARNING_TIME   #쉬는 시간 직전 1초
+        if self.skill_timer <= 0:
+            self.break_time(game)
+            self.skill_timer += self.skill_cooldown
+
+    def break_time(self, game) -> None:
+        game.event_bus.publish(EventType.BREAK_TIME, duration=BREAK_DURATION)
+
+
+    def on_escape(self, game) -> None:
+        """부모 메서드 덮어씀. BOSS_ESCAPED를 부르기 위해"""
+        game.event_bus.publish(EventType.BOSS_ESCAPED, enemy=self)
 
 
 ENEMY_CLASSES = {
