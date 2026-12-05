@@ -30,6 +30,7 @@ class Enemy(Entity):
     def update(self, dt: float, game) -> None:
         if not self.alive:          #죽은 적은 행동X
             return
+        self.update_effects(dt)      #상태효과 시간 줄이기
         arrived = self.move(dt)
         if arrived:
             self.alive = False
@@ -91,7 +92,25 @@ class Enemy(Entity):
         """other이 죽은 자리에서 이어 출발(작은 과제, 무임승차 빌런용)"""
         self.pos = pygame.Vector2(other.pos)
         self.path_index = other.path_index
-        self.progress = other.progress            
+        self.progress = other.progress
+
+
+    def apply_effect(self, effect):
+        for old in self.effects:
+            if type(old) is type(effect):
+                old.duration = effect.duration
+                return
+        self.effects.append(effect)
+        effect.apply(self)
+
+
+    def update_effects(self, dt):
+        for effect in self.effects:
+            effect.duration -= dt
+            if effect.duration <= 0:
+                effect.expire(self)
+                self.effects.remove(effect)
+            
 
 
 class Homework(Enemy):
