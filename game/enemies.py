@@ -28,7 +28,10 @@ class Enemy(Entity):
         self.effects = []
 
     def update(self, dt: float, game) -> None:
-        self.move(dt)
+        arrived = self.move(dt)
+        if arrived:
+            self.alive = False
+            self.on_escape(game)
 
 
     def move(self, dt: float) -> bool:
@@ -48,6 +51,11 @@ class Enemy(Entity):
                 self.progress += remaining
                 remaining = 0
         return self.path_index >= len(self.path)
+
+
+    def on_escape(self, game) -> None:
+        """310관 도착 (교수님은 이 매서드 덮어씀)"""
+        game.event_bus.publish(EventType.ENEMY_ESCAPED, enemy=self)
     
 
     def draw(self, surface: pygame.Surface) -> None:
