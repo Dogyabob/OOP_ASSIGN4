@@ -168,4 +168,12 @@ class Professor(Enemy):
     color = (40, 40, 40)
     radius = 20
 
-    
+
+ENEMY_CLASSES = {
+    "homework": Homework,
+    "mini_homework": MiniHomework,
+    "exam": Exam,
+    "reels": Reels,
+    "freeloader": Freeloader,
+    "professor": Professor,
+}

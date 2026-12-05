@@ -3,7 +3,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 
-
 class StatusEffect(ABC):
     """적에게 걸리는 상태 효과의 부모
     duration: 남은 시간"""
