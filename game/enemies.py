@@ -28,6 +28,8 @@ class Enemy(Entity):
         self.effects = []
 
     def update(self, dt: float, game) -> None:
+        if not self.alive:          #죽은 적은 행동X
+            return
         arrived = self.move(dt)
         if arrived:
             self.alive = False
@@ -51,11 +53,6 @@ class Enemy(Entity):
                 self.progress += remaining
                 remaining = 0
         return self.path_index >= len(self.path)
-
-
-    def on_escape(self, game) -> None:
-        """310관 도착 (교수님은 이 매서드 덮어씀)"""
-        game.event_bus.publish(EventType.ENEMY_ESCAPED, enemy=self)
     
 
     def draw(self, surface: pygame.Surface) -> None:
@@ -67,6 +64,28 @@ class Enemy(Entity):
         top = center[1] - self.radius - 7
         pygame.draw.rect(surface, (60, 60, 60), (left, top, bar_width, 4))
         pygame.draw.rect(surface, (80, 200, 90), (left, top, bar_width * self.hp / self.max_hp, 4))
+
+
+    def on_escape(self, game) -> None:
+        """310관 도착 (교수님은 이 매서드 덮어씀)"""
+        game.event_bus.publish(EventType.ENEMY_ESCAPED, enemy=self)
+
+
+    def take_damage(self, amount: float, game):
+        if not self.alive:
+            return
+        self.hp -= amount
+        if self.hp <= 0:
+            self.hp = 0
+            self.alive = False;
+            game.event_bus.publish(EventType.ENEMY_KILLED, enemy=self)
+            self.on_death(game)
+
+
+    def on_death(self, game):
+        """처치 시 특수능력. 없는게 디폴트 (Homework, Reels 가 덮어씀)"""
+        pass
+
 
 class Homework(Enemy):
     """과제: 죽으면 작은 과제 2개로 분열"""
