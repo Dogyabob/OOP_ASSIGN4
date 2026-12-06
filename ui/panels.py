@@ -12,8 +12,9 @@ from abc import ABC, abstractmethod
 import pygame
 
 import config
-from game.enemies import Professor
-from game.enums import GameState
+from game.enemies import Freeloader, Homework, Professor
+from game.enums import EventType, GameState
+from game.status_effects import SlowEffect
 from game.towers import TOWER_CLASSES, AttackTower, Coffee
 from resources import get_font, load_image
 
@@ -28,7 +29,51 @@ COLOR_GOLD = (250, 205, 70)
 COLOR_HEART = (235, 80, 95)
 COLOR_INFO_BG = (35, 40, 55)
 COLOR_WARNING = (230, 60, 60)
+COLOR_STUN = (190, 120, 255)
+COLOR_SLOW = (90, 170, 255)
+COLOR_BUFF = (255, 170, 90)
 PADDING = 10
+
+# 타워 설명 (하단 버튼에 마우스를 올리면 맵 왼쪽 위에 표시)
+def tower_description(key: str) -> str:
+    s = config.TOWER_STATS[key]
+    if key == "student":
+        return "단일 공격"
+    if key == "campus_cat":
+        return f"맞은 적 {s['slow_duration']:g}초간 {int(s['slow_ratio'] * 100)}% 감속"
+    if key == "cafeteria":
+        return f"반경 {s['splash_radius']} 범위 피해"
+    if key == "coffee":
+        bonus = " / ".join(f"{int(b * 100)}%" for b in s["speed_bonus_by_level"])
+        return f"범위 안 타워 공속 +{bonus} (Lv별), 릴스 스턴 -{int(s['stun_reduction'] * 100)}%"
+    return ""
+
+
+class FloatingText:
+    """잠깐 떠올랐다 사라지는 글자 (스킬 발동·효과 표시용). 배속과 상관없이 실제 시간 기준."""
+    LIFETIME = 1000   # ms
+    RISE = 28         # px
+
+    def __init__(self, text: str, pos, color, size: int = 16):
+        self.text = text
+        self.pos = pygame.Vector2(pos)
+        self.color = color
+        self.size = size
+        self.born = pygame.time.get_ticks()
+
+    @property
+    def done(self) -> bool:
+        return pygame.time.get_ticks() - self.born >= self.LIFETIME
+
+    def draw(self, surface: pygame.Surface) -> None:
+        t = (pygame.time.get_ticks() - self.born) / self.LIFETIME
+        label = get_font(self.size).render(self.text, True, self.color)
+        label.set_alpha(int(255 * (1 - t)))
+        outline = get_font(self.size).render(self.text, True, (20, 20, 30))
+        outline.set_alpha(int(200 * (1 - t)))
+        center = (self.pos.x, self.pos.y - self.RISE * t)
+        surface.blit(outline, outline.get_rect(center=(center[0] + 1, center[1] + 1)))
+        surface.blit(label, label.get_rect(center=center))
 
 
 class Button:
@@ -82,6 +127,66 @@ class HUD(UIPanel):
         self.restart_button = Button(
             pygame.Rect((config.SCREEN_WIDTH - w) // 2, config.SCREEN_HEIGHT // 2 + 40, w, h),
             "다시 하기", color=COLOR_BUTTON_SELECTED, font_size=22)
+        self.texts: list[FloatingText] = []
+        self.seen: set[int] = set()        # 이미 "등장!" 표시한 적 (무임승차·교수님)
+
+        # Observer: 게임 이벤트를 구독해서 스킬 발동을 글자로 보여준다 (게임 규칙은 건드리지 않음)
+        bus = game.event_bus
+        bus.subscribe(EventType.ENEMY_KILLED, self.on_enemy_killed)
+        bus.subscribe(EventType.ENEMY_ESCAPED, self.on_enemy_escaped)
+        bus.subscribe(EventType.TOWERS_STUNNED, self.on_towers_stunned)
+        bus.subscribe(EventType.BREAK_TIME, self.on_break_time)
+
+    # ---------------- 이벤트 → 글자 ----------------
+    def popup(self, text: str, pos, color, size: int = 16) -> None:
+        self.texts.append(FloatingText(text, pos, color, size))
+
+    def on_enemy_killed(self, enemy) -> None:
+        if enemy.reward > 0:
+            self.popup(f"+{enemy.reward}G", enemy.pos + (0, -24), COLOR_GOLD, 14)
+        if isinstance(enemy, Homework):
+            self.popup("분열!", enemy.pos, config.COLOR_TEXT, 18)
+
+    def on_enemy_escaped(self, enemy) -> None:
+        self.popup("목숨 -1", self.game.map.cell_to_pos(config.GOAL_CELL) + (0, -20), COLOR_HEART, 18)
+
+    def on_towers_stunned(self, pos, radius: float, duration: float) -> None:
+        self.popup("릴스 스턴!", pos, COLOR_STUN, 20)
+
+    def on_break_time(self, duration: float) -> None:
+        boss = self._boss()
+        if boss is not None:
+            self.popup("쉬는시간 발동!", boss.pos + (0, -24), COLOR_WARNING, 18)
+
+    def _check_new_enemies(self) -> None:
+        """무임승차 빌런·교수님이 새로 나타나면 '등장!' 표시"""
+        for e in self.game.enemies:
+            if id(e) in self.seen or not isinstance(e, (Freeloader, Professor)):
+                continue
+            self.seen.add(id(e))
+            if isinstance(e, Professor):
+                self.popup("교수님 등장!", e.pos + (0, 30), COLOR_WARNING, 22)
+            else:
+                self.popup("무임승차!", e.pos, (200, 200, 200), 15)
+
+    def _draw_status_labels(self, surface) -> None:
+        """지금 걸려 있는 효과를 타워·적 머리 위에 작게 표시"""
+        small = get_font(12)
+        for t in self.game.towers:
+            if t.pause_timer > 0:
+                text, color = "정지", COLOR_WARNING
+            elif t.stun_timer > 0:
+                text, color = "스턴", COLOR_STUN
+            elif getattr(t, "speed_bonus", 0) > 0:
+                text, color = "공속↑", COLOR_BUFF
+            else:
+                continue
+            label = small.render(text, True, color)
+            surface.blit(label, label.get_rect(center=(t.pos.x, t.pos.y - 26)))
+        for e in self.game.enemies:
+            if any(isinstance(fx, SlowEffect) for fx in e.effects):
+                label = small.render("감속", True, COLOR_SLOW)
+                surface.blit(label, label.get_rect(center=(e.pos.x, e.pos.y - e.radius - 14)))
 
     @property
     def game_over(self) -> bool:
@@ -98,6 +203,13 @@ class HUD(UIPanel):
     # ---------------- 그리기 ----------------
     def draw(self, surface) -> None:
         game = self.game
+        if not self.game_over:
+            self._check_new_enemies()
+            self._draw_status_labels(surface)
+        self.texts = [t for t in self.texts if not t.done]
+        for text in self.texts:
+            text.draw(surface)
+
         pygame.draw.rect(surface, config.COLOR_TOP_BAR, self.rect)
         font = get_font(18)
         y = self.rect.centery
@@ -230,6 +342,36 @@ class ShopPanel(UIPanel):
         self.start_button.enabled = self._can_start_wave()
         self.start_button.color = COLOR_BUTTON_START
         self.start_button.draw(surface)
+
+        if self.game.state in (GameState.WIN, GameState.LOSE):
+            dim = pygame.Surface(self.rect.size, pygame.SRCALPHA)
+            dim.fill((0, 0, 0, 160))
+            surface.blit(dim, self.rect)
+            return
+        hovered = next((cls for cls, rect in self.tower_buttons
+                        if rect.collidepoint(pygame.mouse.get_pos())), None)
+        if hovered is not None:
+            self._draw_tooltip(surface, hovered)
+
+    def _draw_tooltip(self, surface, cls: type) -> None:
+        """하단 타워 버튼에 마우스를 올리면 맵 왼쪽 위에 설명 표시"""
+        s = config.TOWER_STATS[cls.stats_key]
+        lines = [(f"{s['name']}  {s['cost']} G", config.COLOR_TEXT, 18)]
+        if "damage" in s:
+            lines.append((f"공격력 {s['damage']}  공격 간격 {s['cooldown']}s  사거리 {s['range']}", COLOR_TEXT_DIM, 14))
+        else:
+            lines.append((f"사거리 {s['range']}", COLOR_TEXT_DIM, 14))
+        lines.append((tower_description(cls.stats_key), COLOR_GOLD, 14))
+        rendered = [get_font(size).render(text, True, color) for text, color, size in lines]
+        width = max(r.get_width() for r in rendered) + PADDING * 2
+        height = sum(r.get_height() + 4 for r in rendered) + PADDING * 2
+        box = pygame.Rect(8, config.MAP_TOP + 8, width, height)
+        pygame.draw.rect(surface, COLOR_INFO_BG, box, border_radius=8)
+        pygame.draw.rect(surface, cls.color, box, 2, border_radius=8)
+        y = box.top + PADDING
+        for r in rendered:
+            surface.blit(r, (box.left + PADDING, y))
+            y += r.get_height() + 4
 
     def _draw_tower_button(self, surface, index: int, cls: type, rect: pygame.Rect) -> None:
         stats = config.TOWER_STATS[cls.stats_key]
