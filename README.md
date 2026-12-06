@@ -70,6 +70,7 @@ Python + pygame / 마감 12/8(화) 23:59 eClass (팀장 고은정 제출) / 발�
 | 배속 | `Game`이 `dt * time_scale`로 곱해서 넘김. 각 객체는 배속 신경 안 씀 |
 | 삭제 | 각자 `alive = False`만 설정, 목록에서 제거는 `Game`이 프레임 끝에 일괄 처리 |
 | 숫자 | 가격·체력·속도 등 모든 수치는 `config.py`에만. 다른 파일에 숫자 직접 쓰지 않기 |
+| 글꼴·이미지 | 루트의 `resources.py`만 사용. 글꼴은 `get_font(size)` (한글 지원, 크기별 캐시), 이미지는 `load_image(name, size)` (`assets/images/`에서 불러옴, 없으면 `None` → 도형으로 대신 그리기). `pygame.font.Font()` 직접 호출 금지 |
 | 투사체 | 날아가는 중 표적이 죽으면 투사체도 사라짐 |
 | 선두 기준 | 경로를 가장 많이 진행한 적 (310관에 가장 가까운 적) |
 | 효과 중복 | 감속·스턴은 쌓이지 않고 남은 시간만 갱신. 커피 여러 개 → 가장 큰 버프 하나만 |
@@ -125,7 +126,7 @@ Python + pygame / 마감 12/8(화) 23:59 eClass (팀장 고은정 제출) / 발�
 
 - Game: state, time_scale, map, player, wave_manager, event_bus, panels, enemies, towers, projectiles / run(), handle_input(), update(dt), draw(), place_tower(), upgrade_tower(), sell_tower(), spawn_enemy(), check_end(), restart(), on_enemy_killed(), on_towers_stunned(), on_break_time(), on_boss_escaped()
 - GameState(Enum): MENU, BUILD, WAVE, WIN, LOSE
-- Map: path, buildable, decorations / can_build(), cell_to_pos(), draw()
+- Map: path, path_cells, buildable, decorations / can_build(), cell_to_pos(), _build_path_cells(), draw()
 - Player: gold, lives / spend(), earn(), lose_life(), on_enemy_killed(), on_enemy_escaped()
 - EventBus: listeners / subscribe(), publish() — EventType(Enum) 5종
 - UIPanel(ABC): rect / draw(), handle_click() — HUD, ShopPanel(selected_cls), TowerInfoPanel(tower)
