@@ -130,7 +130,7 @@ Python + pygame / 마감 12/8(화) 23:59 eClass (팀장 고은정 제출) / 발�
 - EventBus: listeners / subscribe(), publish() — EventType(Enum) 5종
 - UIPanel(ABC): rect / draw(), handle_click() — HUD, ShopPanel(selected_cls), TowerInfoPanel(tower)
 - Entity(ABC): pos, alive / update(dt, game), draw()
-- Enemy(Entity, 추상): hp, max_hp, speed, reward, path_index, effects / update(), draw(), move(), take_damage(), apply_effect(), on_death()
+- Enemy(Entity, 추상): hp, max_hp, speed, reward, path_index, effects / update(), draw(), move(), take_damage(amount, game), apply_effect(), on_death()
   - Homework, MiniHomework, Exam, Freeloader, Reels(stun_radius), Professor(skill_cooldown, skill_timer / break_time())
 - Tower(Entity, 추상): cell, cost, invested, level, range, stun_reduction, stun_timer, pause_timer / update(), draw(), upgrade(), sell_value(), stun(), pause()
   - AttackTower(추상): damage, cooldown, speed_bonus, targeting / find_target(), cycle_targeting(), attack() — Student, CampusCat, Cafeteria
