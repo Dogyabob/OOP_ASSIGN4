@@ -198,4 +198,4 @@ class Game:
         if info.tower is not None:
             info.tower.draw_range(self.screen)
         for panel in self.panels:
-            panel.draw(self.screen)=
+            panel.draw(self.screen)
