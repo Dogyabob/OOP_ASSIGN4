@@ -20,7 +20,6 @@ from game.player import Player
 from game.projectiles import Projectile
 from game.towers import TOWER_CLASSES, AttackTower, Tower, update_buffs
 from game.wave import WaveManager
-from resources import get_font
 from ui.panels import HUD, ShopPanel, TowerInfoPanel, UIPanel
 
 
@@ -199,12 +198,4 @@ class Game:
         if info.tower is not None:
             info.tower.draw_range(self.screen)
         for panel in self.panels:
-            panel.draw(self.screen)
-
-        # TODO(오윤주): HUD·결과 화면이 완성되면 아래 임시 표시 삭제
-        selected = self.panels[1].selected_cls
-        wm = self.wave_manager
-        text = (f"[임시] {self.state.name}  웨이브 {wm.current_index + 1}/{len(wm.waves)}"
-                f"  골드 {self.player.gold}  목숨 {self.player.lives}  x{self.time_scale}"
-                f"  선택 {selected.__name__ if selected else '-'}  적 {len(self.enemies)}")
-        self.screen.blit(get_font(16).render(text, True, config.COLOR_TEXT), (10, 10))
+            panel.draw(self.screen)=
