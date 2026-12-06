@@ -7,14 +7,17 @@ class Map:
     def __init__(self):
         self.path_cells : set[CELL] = self._build_path_cells(config.PATH_WAYPOINTS)
         self.path : list[pygame.Vector2] = [self.cell_to_pos(c) for c in config.PATH_WAYPOINTS]
-        self.buildable : list[CELL] = []
         self.decorations : dict[CELL, str] = {c : "pond" for c in config.POND_CELLS}
+        self.buildable : set[CELL] = {(c, r) 
+                                      for c in range(config.GRID_COLS) 
+                                      for r in range(config.GRID_ROWS) 
+                                      if (c,r) not in self.path_cells and (c,r) not in self.decorations}
 
     @staticmethod
     def cell_to_pos(cell: CELL) -> pygame.Vector2:
-        return pygame.Vector2(cell[0]*config.CELL_SIZE + config.CELL_SIZE/2, cell[1]*config.CELL_SIZE + config.CELL_SIZE/2 + config.MAX_TOP)
+        return pygame.Vector2(cell[0]*config.CELL_SIZE + config.CELL_SIZE/2, cell[1]*config.CELL_SIZE + config.CELL_SIZE/2 + config.MAP_TOP)
 
-    def can_bulid(self, cell: CELL) -> bool:
+    def can_build(self, cell: CELL) -> bool:
         return cell in self.buildable
     
 
@@ -29,18 +32,18 @@ class Map:
     
     def draw(self, surface: pygame.Surface) -> None:
         size = config.CELL_SIZE
-        for c in config.GRID_COLS:
-            for r in config.GRID_ROWS:
-                rect = pygame.Rect(c*size, r*size + config.MAX_TOP, size, size)
+        for c in range(config.GRID_COLS):
+            for r in range(config.GRID_ROWS):
+                rect = pygame.Rect(c*size, r*size + config.MAP_TOP, size, size)
                 #색 정하기
                 if (c, r) in self.path_cells:
-                    color = config.PATH_COLOR
+                    color = config.COLOR_PATH
                 elif self.decorations.get((c, r)) == "pond":
-                    color = config.POND_COLOR
+                    color = config.COLOR_POND
                 else:
-                    color = config.GRASS_COLOR
+                    color = config.COLOR_GRASS
                 pygame.draw.rect(surface, color, rect)
-                pygame.draw.rect(surface, config.GRID_COLOR, rect, 1) #윤곽선 그리기
+                pygame.draw.rect(surface, config.COLOR_GRID, rect, 1) #윤곽선 그리기
 
         small, label = get_font(14), get_font(16)
         # 청룡호 이름
