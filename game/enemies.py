@@ -105,7 +105,7 @@ class Enemy(Entity):
 
 
     def update_effects(self, dt):
-        for effect in self.effects:
+        for effect in self.effects[:]:
             effect.duration -= dt
             if effect.duration <= 0:
                 effect.expire(self)
