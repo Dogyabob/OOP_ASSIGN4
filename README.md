@@ -124,7 +124,7 @@ Python + pygame / 마감 12/8(화) 23:59 eClass (팀장 고은정 제출) / 발�
 
 ## 부록 B. 클래스 구조 (UML/class_diagram.png, 생성 스크립트 UML/gen_class.py)
 
-- Game: state, time_scale, map, player, wave_manager, event_bus, panels, enemies, towers, projectiles / run(), handle_input(), update(dt), draw(), place_tower(), upgrade_tower(), sell_tower(), spawn_enemy(), check_end(), restart(), on_enemy_killed(), on_towers_stunned(), on_break_time(), on_boss_escaped()
+- Game: state, time_scale, map, player, wave_manager, event_bus, panels, enemies, towers, projectiles, screen, clock, running / run(), handle_input(), update(dt), draw(), place_tower(), upgrade_tower(), sell_tower(), spawn_enemy(), check_end(), restart(), _tower_at(), on_enemy_killed(enemy), on_towers_stunned(pos, radius, duration), on_break_time(duration), on_boss_escaped(enemy)
 - GameState(Enum): MENU, BUILD, WAVE, WIN, LOSE
 - Map: path, path_cells, buildable, decorations / can_build(), cell_to_pos(), _build_path_cells(), draw()
 - Player: gold, lives / spend(), earn(), lose_life(), on_enemy_killed(), on_enemy_escaped()
