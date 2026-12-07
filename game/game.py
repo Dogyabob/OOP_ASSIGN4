@@ -162,7 +162,10 @@ class Game:
         elif event.type == pygame.KEYDOWN:
             key = event.key
             if pygame.K_1 <= key <= pygame.K_4:
-                shop.selected_cls = TOWER_CLASSES[key - pygame.K_1]
+                if shop.selected_cls == TOWER_CLASSES[key - pygame.K_1]:
+                    shop.selected_cls = None
+                else:
+                    shop.selected_cls = TOWER_CLASSES[key - pygame.K_1]
                 info.tower = None
             elif key == pygame.K_ESCAPE:
                 shop.selected_cls = None
