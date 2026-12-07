@@ -37,20 +37,20 @@ SELL_RATIO = 0.5               # 판매 시 투자액의 50% 환불
 
 TOWER_STATS = {
     "student": {"name": "학생", "cost": 50, "damage": 10, "cooldown": 1.0, "range": 120},
-    "campus_cat": {"name": "중냥이", "cost": 70, "damage": 4, "cooldown": 1.0, "range": 110,
+    "campus_cat": {"name": "중냥이", "cost": 30, "damage": 4, "cooldown": 1.0, "range": 110,
                    "slow_ratio": 0.4, "slow_duration": 2.0},
-    "cafeteria": {"name": "학식", "cost": 100, "damage": 8, "cooldown": 1.5, "range": 100,
+    "cafeteria": {"name": "학식", "cost": 80, "damage": 8, "cooldown": 1.5, "range": 100,
                   "splash_radius": 50},
-    "coffee": {"name": "커피", "cost": 80, "range": 100,
+    "coffee": {"name": "커피", "cost": 70, "range": 110,
                "speed_bonus_by_level": [0.30, 0.45, 0.60],   # Lv.1/2/3 공속 버프
                "stun_reduction": 0.5},                        # 릴스 스턴 시간 −50% (쉬는시간에는 적용 안 됨)
 }
 PROJECTILE_SPEED = 420         # 투사체 속도 (px/초)
 # ---------------- 적 ----------------
 ENEMY_STATS = {
-    "homework": {"name": "과제", "hp": 30, "speed": 72, "reward": 5},
-    "mini_homework": {"name": "작은 과제", "hp": 12, "speed": 90, "reward": 2},
-    "exam": {"name": "시험", "hp": 150, "speed": 42, "reward": 15},
+    "homework": {"name": "과제", "hp": 30, "speed": 72, "reward": 7},
+    "mini_homework": {"name": "작은 과제", "hp": 12, "speed": 90, "reward": 3},
+    "exam": {"name": "시험", "hp": 200, "speed": 42, "reward": 15},
     "reels": {"name": "릴스", "hp": 40, "speed": 84, "reward": 8},
     "freeloader": {"name": "무임승차 빌런", "hp": 15, "speed": 132, "reward": 0},
     "professor": {"name": "교수님", "hp": 1500, "speed": 30, "reward": 0},
@@ -68,7 +68,7 @@ BREAK_DURATION = 3.0           # 모든 타워 정지 시간 (커피 무관)
 WAVES = [
     {"entries": [("homework", 6)], "interval": 1.5},
     {"entries": [("homework", 6), ("exam", 2)], "interval": 1.2},
-    {"entries": [("homework", 6), ("reels", 4), ("exam", 2)], "interval": 1.0},
+    {"entries": [("homework", 6), ("reels", 4), ("exam", 2)], "interval": 0.5},
     {"entries": [("homework", 8), ("exam", 4), ("reels", 4)], "interval": 1.0},
     {"entries": [("homework", 6), ("exam", 2), ("reels", 3)], "interval": 1.0,
      "boss": "professor", "boss_delay": 3.0},
