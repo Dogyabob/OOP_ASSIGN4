@@ -1,16 +1,19 @@
 from __future__ import annotations
 
+import random
+
 import pygame
 
 from config import (BREAK_DURATION, BREAK_WARNING_TIME, ENEMY_STATS, HOMEWORK_SPLIT_COUNT, PROFESSOR_FIRST_SKILL_DELAY, PROFESSOR_SKILL_COOLDOWN, REELS_STUN_DURATION, REELS_STUN_RADIUS)
 from game.entity import Entity
 from game.enums import EventType
+from resources import load_image
 
 class Enemy(Entity):
     """모든 적의 부모 클래스"""
     stats_key = ""          #자식 클래스가 config.ENEMY 로 덮을 예정
-    color = (200, 200, 200) #임시 도형 색
-    radius = 12             #임시 도형 반지름
+    color = (200, 200, 200) #사진이 없을 때 그릴 도형 색
+    radius = 12             #그림 반지름 (사진은 지름 크기로 그림)
 
     def __init__(self, path: list[pygame.Vector2]):
         super().__init__()
@@ -26,6 +29,7 @@ class Enemy(Entity):
         self.path_index = 1                 #다음에 갈 꺾임 지점 번호(0이 출발)
         self.progress = 0.0                 #걸어온 거리. 타워의 선두 판단에 필요
         self.effects = []
+        self.image_name = f"{self.stats_key}.png"   #assets/images/ 안의 사진 파일 이름
 
     def update(self, dt: float, game) -> None:
         if not self.alive:          #죽은 적은 행동X
@@ -57,9 +61,14 @@ class Enemy(Entity):
     
 
     def draw(self, surface: pygame.Surface) -> None:
-        """임시 도형 : 원 + 머리 위 체력바"""
+        """사진(없으면 원) + 머리 위 체력바"""
         center = (round(self.pos.x), round(self.pos.y))
-        pygame.draw.circle(surface, self.color, center, self.radius)
+        size = self.radius * 2
+        image = load_image(self.image_name, (size, size))
+        if image is not None:
+            surface.blit(image, image.get_rect(center=center))
+        else:
+            pygame.draw.circle(surface, self.color, center, self.radius)
         bar_width = self.radius * 2
         left = center[0] - self.radius
         top = center[1] - self.radius - 7
@@ -117,6 +126,7 @@ class Homework(Enemy):
     """과제: 죽으면 작은 과제 2개로 분열"""
     stats_key = "homework"
     color = (245, 245, 245)
+    radius = 16
 
     def on_death(self, game):
         split_gap = 20
@@ -131,20 +141,26 @@ class MiniHomework(Enemy):
     """작은 과제"""
     stats_key = "mini_homework"
     color = (225, 225, 225)
-    radius = 8
+    radius = 12
 
 
 class Exam(Enemy):
-    """시험: 느리고 튼튼함"""
+    """시험: 느리고 튼튼함. 중간고사/기말고사 사진 중 하나로 랜덤 등장"""
     stats_key = "exam"
     color = (90, 90, 200)
-    radius = 16
+    radius = 20
+    image_names = ["exam.png", "exam_final.png"]   #중간고사, 기말고사
+
+    def __init__(self, path):
+        super().__init__(path)
+        self.image_name = random.choice(self.image_names)   #생성할 때 한 번만 고름 (draw에서 고르면 매 프레임 바뀜)
 
 
 class Reels(Enemy):
     """릴스: 죽으면 주변 타워 스턴"""
     stats_key = "reels"
     color = (230, 80, 160)
+    radius = 15
 
     def __init__(self, path):
         super().__init__(path)
@@ -160,7 +176,7 @@ class Reels(Enemy):
 class Freeloader(Enemy):
     stats_key = "freeloader"
     color = (120, 120, 120)
-    radius = 9
+    radius = 14
 
 
 class Professor(Enemy):
@@ -168,7 +184,7 @@ class Professor(Enemy):
     310관 도착 시 바로 패배"""
     stats_key = "professor"
     color = (40, 40, 40)
-    radius = 20
+    radius = 26
 
     def __init__(self, path: list[pygame.Vector2]):
         super().__init__(path)
