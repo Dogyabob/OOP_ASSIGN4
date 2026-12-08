@@ -129,14 +129,17 @@ Python + pygame / 마감 12/8(화) 23:59 eClass (팀장 고은정 제출) / 발�
 - Map: path, path_cells, buildable, decorations / can_build(), cell_to_pos(), _build_path_cells(), draw()
 - Player: gold, lives / spend(), earn(), lose_life(), on_enemy_killed(), on_enemy_escaped()
 - EventBus: listeners / subscribe(), publish() — EventType(Enum) 5종
-- UIPanel(ABC): rect / draw(), handle_click() — HUD, ShopPanel(selected_cls), TowerInfoPanel(tower)
+- UIPanel(ABC): game, rect / draw(), handle_click()
+  - HUD(상단 바 + 결과 화면): speed_button, restart_button, texts, seen / popup(), game_over, on_enemy_killed(), on_enemy_escaped(), on_towers_stunned(), on_break_time() — EventBus 구독
+  - ShopPanel: selected_cls, tower_buttons, start_button / TowerInfoPanel: tower, upgrade_button, sell_button, target_button
+- Button: rect, text, enabled / is_clicked(), draw() — FloatingText: text, pos, color, born / done, draw()
 - Entity(ABC): pos, alive / update(dt, game), draw()
-- Enemy(Entity, 추상): hp, max_hp, speed, reward, path_index, effects / update(), draw(), move(), take_damage(amount, game), apply_effect(), on_death()
-  - Homework, MiniHomework, Exam, Freeloader, Reels(stun_radius), Professor(skill_cooldown, skill_timer / break_time())
-- Tower(Entity, 추상): cell, cost, invested, level, range, stun_reduction, stun_timer, pause_timer / update(), draw(), upgrade(), sell_value(), stun(), pause()
-  - AttackTower(추상): damage, cooldown, speed_bonus, targeting / find_target(), cycle_targeting(), attack() — Student, CampusCat, Cafeteria
-  - SupportTower(추상): apply_buff() — Coffee(aura_range, speed_bonus, stun_reduction)
-- TargetingStrategy(ABC): select() — FirstTarget, ClosestTarget, StrongestTarget
-- Projectile(Entity): target, speed, damage, effect / on_hit() — SplashProjectile(radius)
+- Enemy(Entity, 추상): name, hp, max_hp, base_speed, speed, reward, path, path_index, progress, effects / update(), draw(), move(), take_damage(amount, game), on_death(), on_escape(), continue_from(), apply_effect(), update_effects()
+  - Homework, MiniHomework, Exam, Freeloader, Reels(stun_radius), Professor(skill_cooldown, skill_timer, warning / break_time(), on_escape())
+- Tower(Entity, 추상): name, cell, cost, invested, level, range, stun_reduction, stun_timer, pause_timer / disabled, update(), draw(), draw_range(), in_range(), can_upgrade(), upgrade_cost(), upgrade(), sell_value(), stun(), pause(), reset_buff(), receive_buff()
+  - AttackTower(추상): base_damage, damage, cooldown, reload, speed_bonus, targeting / find_target(), cycle_targeting(), attack() — Student, CampusCat, Cafeteria
+  - SupportTower(추상): apply_buff() — Coffee(speed_by_level, buff_stun / buff_speed)
+- TargetingStrategy(ABC): select(), pick()(추상) — FirstTarget, ClosestTarget, StrongestTarget
+- Projectile(Entity): target, speed, damage, effect / on_hit(enemies, game), hit() — SplashProjectile(splash_radius)
 - StatusEffect(ABC): duration / apply(), expire() — SlowEffect(ratio)
-- WaveManager: waves, current_index, spawn_timer / start_next_wave(), update(), is_cleared() — Wave: entries, interval
+- WaveManager: waves, current_index, spawn_timer, queue, boss_timer / has_next_wave(), start_next_wave(), update(), is_cleared(game) — Wave: entries, interval, boss, boss_delay / spawn_order()
