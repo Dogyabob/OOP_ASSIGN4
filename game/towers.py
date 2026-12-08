@@ -10,6 +10,7 @@ from game.entity import Entity
 from game.projectiles import Projectile, SplashProjectile
 from game.status_effects import SlowEffect
 from game.targeting import ClosestTarget, FirstTarget, StrongestTarget
+from resources import load_image
 
 
 class Tower(Entity):
@@ -41,8 +42,16 @@ class Tower(Entity):
 
     def draw(self, surface: pygame.Surface) -> None:
         center = (round(self.pos.x), round(self.pos.y))
-        color = (130, 130, 130) if self.disabled else self.color
-        pygame.draw.circle(surface, color, center, 18)
+        image = load_image(f"{self.stats_key}.png", (42, 42))
+        if image:
+            surface.blit(image, image.get_rect(center=center))
+            if self.disabled:
+                shade = pygame.Surface((42, 42), pygame.SRCALPHA)
+                pygame.draw.circle(shade, (90, 90, 90, 150), (21, 21), 21)
+                surface.blit(shade, shade.get_rect(center=center))
+        else:
+            color = (130, 130, 130) if self.disabled else self.color
+            pygame.draw.circle(surface, color, center, 18)
         for i in range(self.level):
             pygame.draw.circle(surface, (255, 255, 255), (center[0] - 8 + i * 8, center[1] + 12), 3)
 
